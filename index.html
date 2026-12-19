@@ -8,7 +8,7 @@
 <meta property="og:title" content="Flights Not Taken">
 <meta property="og:description" content="Every thread is a day spent searching for a flight. Only the gold ones became trips.">
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link href="https://fonts.bunny.net/css?family=chakra-petch:500,600|inter:400,400i,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.bunny.net/css?family=chakra-petch:500,600|inter:400,500,600|lora:400,400i,500,600&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #060a16;
@@ -19,6 +19,7 @@
     --gold: #ffcf7a;
     /* the type of liverickson.com: Chakra Petch for display, Inter for everything else */
     --display: "Chakra Petch", "Inter", system-ui, sans-serif;
+    --serif: Lora, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;  /* body paragraphs */
     --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -157,7 +158,7 @@
     .clock .tick { font-size: 14px; }
   }
   /* every paragraph is justified (headings, labels and the footer stay centred) */
-  .lede, .section .body { text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
+  .lede, .section .body { font-family: var(--serif); text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
   /* the "opportunity or escape" timeline: a day's routes on a small map */
   #yearsChart svg { cursor: crosshair; touch-action: pan-y; }
   .chart .bar.on { stroke: var(--gold); opacity: 1; stroke-width: 2.4; }
