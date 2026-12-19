@@ -7,19 +7,19 @@
 <meta name="description" content="Every thread is a day spent searching for a flight. Only the gold ones became trips.">
 <meta property="og:title" content="Flights Not Taken">
 <meta property="og:description" content="Every thread is a day spent searching for a flight. Only the gold ones became trips.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=chakra-petch:500,600|inter:400,400i,500,600&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #060a16;
     --ink: #e9edf8;
-    --muted: rgba(214, 222, 245, 0.55);
-    --faint: rgba(214, 222, 245, 0.45);
+    --muted: #aab3cb;   /* 8.3:1 */
+    --faint: #8f99b4;   /* 6.1:1 */
     --thread: #9fb9ff;
     --gold: #ffcf7a;
-    --serif: "Cormorant Garamond", "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    /* the type of liverickson.com: Chakra Petch for display, Inter for everything else */
+    --display: "Chakra Petch", "Inter", system-ui, sans-serif;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--night); color: var(--ink); }
@@ -30,7 +30,7 @@
       radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255, 190, 110, 0.05), transparent 70%),
       var(--night);
     display: flex; flex-direction: column; align-items: center;
-    font-family: var(--serif);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
   header { text-align: center; padding: clamp(28px, 6vh, 64px) 20px 0; max-width: 760px; }
@@ -39,32 +39,36 @@
     color: var(--muted); margin: 0 0 14px; font-variant-numeric: tabular-nums; min-height: 1.2em;
   }
   h1 {
-    font-weight: 400; font-style: italic; letter-spacing: 0.01em;
-    font-size: clamp(44px, 8vw, 92px); line-height: 0.95; margin: 0;
+    font-family: var(--display); font-weight: 600; letter-spacing: -0.02em;
+    font-size: clamp(42px, 7.5vw, 86px); line-height: 1; margin: 0;
   }
   .lede {
-    font-size: clamp(17px, 2.1vw, 21px); line-height: 1.5; color: var(--muted);
+    font-size: clamp(16px, 1.9vw, 19px); line-height: 1.6; color: var(--muted);
     margin: 18px auto 0; max-width: 34em;
   }
   .lede em { color: var(--gold); font-style: italic; }
   figure { margin: clamp(8px, 2vh, 24px) 0 0; width: 100%; max-width: 1600px; position: relative; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .land { fill: none; stroke: rgba(150, 172, 230, 0.26); stroke-width: 2.3; stroke-linecap: round; }
-  .th { fill: none; stroke: var(--thread); stroke-width: 1; stroke-opacity: 0.36; transition: stroke-opacity .35s; }
-  .th.gold { stroke: var(--gold); stroke-width: 1.5; stroke-opacity: 0.95; }
-  .threads { mix-blend-mode: screen; }
-  .spark { fill: none; stroke: #fff6e0; stroke-width: 1.6; stroke-linecap: round; opacity: 0.9; pointer-events: none; }
-  .hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+  #art { --s: 1; --ls: 1; aspect-ratio: var(--map-ar, 1600 / 584); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  #art.dragging { cursor: grabbing; }
+  .land { fill: none; stroke: rgba(150, 172, 230, 0.26); stroke-width: calc(2.3px * var(--ls)); stroke-linecap: round; }
+  .th { fill: none; stroke: var(--thread); stroke-width: calc(1px * var(--s)); stroke-opacity: 0.4; transition: stroke-opacity .35s; }
+  .th.gold { stroke: var(--gold); stroke-width: calc(1.5px * var(--s)); stroke-opacity: 0.95; }
+  .glowline { fill: none; stroke: var(--gold); stroke-width: calc(6px * var(--s)); stroke-opacity: 0.13; stroke-linecap: round; transition: stroke-opacity .35s; }
+  .spark { fill: none; stroke: #fff6e0; stroke-width: calc(2px * var(--s)); stroke-linecap: round; opacity: 0.9; pointer-events: none; }
+  .hit { fill: none; stroke: transparent; stroke-width: calc(12px * var(--s)); pointer-events: stroke; cursor: pointer; }
   .ap .halo { fill: var(--ink); opacity: 0.08; }
   .ap .core { fill: var(--ink); }
   .ap .core.gold { fill: var(--gold); }
   .ap .tap { fill: transparent; cursor: pointer; }
+  .apin { transform: scale(var(--s)); }
   .ap text {
     font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase;
     fill: var(--faint); pointer-events: none; transition: fill .35s;
   }
   svg.focus .th { stroke-opacity: 0.05; }
   svg.focus .th.gold { stroke-opacity: 0.25; }
+  svg.focus .glowline { stroke-opacity: 0.03; }
   svg.focus .th.on { stroke-opacity: 0.85; }
   svg.focus .th.gold.on { stroke-opacity: 1; }
   svg.focus .ap text { fill: rgba(214, 222, 245, 0.12); }
@@ -72,7 +76,7 @@
   .readout {
     text-align: center; min-height: 64px; padding: 6px 20px 0; transition: opacity .3s;
   }
-  .readout .t { font-size: clamp(20px, 2.4vw, 26px); font-style: italic; }
+  .readout .t { font-family: var(--display); font-weight: 500; font-size: clamp(19px, 2.2vw, 24px); }
   .readout .s {
     font-family: var(--sans); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
     color: var(--muted); margin-top: 6px;
@@ -88,14 +92,22 @@
     padding: 6px 16px; cursor: pointer; margin-bottom: 14px; transition: color .2s, border-color .2s;
   }
   footer button:hover { color: var(--ink); border-color: rgba(214, 222, 245, 0.5); }
-  .scroll-hint { display: none; font-family: var(--sans); font-size: 10px; letter-spacing: 0.3em;
+  .scroll-hint { font-family: var(--sans); font-size: 10px; letter-spacing: 0.3em;
                  text-transform: uppercase; color: var(--faint); text-align: center; margin-top: 8px; }
+  .zoom { position: absolute; right: 14px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom button {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(214, 222, 245, 0.28);
+    background: rgba(6, 10, 22, 0.72); color: var(--ink); font: 300 18px/1 var(--sans); cursor: pointer;
+    display: grid; place-items: center; padding: 0; transition: border-color .2s;
+  }
+  .zoom button:hover { border-color: rgba(214, 222, 245, 0.6); }
+  .zoom button:disabled { opacity: 0.35; cursor: default; }
+  .zoom #zReset { font-size: 13px; }
+  .scroll-hint { display: block; }
   @media (max-width: 640px) {
-    figure { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-    figure::-webkit-scrollbar { display: none; }
-    svg { width: 240%; }
+    /* a taller window onto the map, opened centred on North America */
+    #art { aspect-ratio: 667 / 584; height: auto; }
     .ap text { font-size: 19px; }
-    .scroll-hint { display: block; }
   }
   .replay { text-align: center; padding: 4px 0 0; }
   .replay button, footer button {
@@ -106,26 +118,25 @@
   .replay button:hover { color: var(--ink); border-color: rgba(214, 222, 245, 0.5); }
   .section { width: 100%; max-width: 980px; padding: clamp(64px, 12vh, 120px) 24px 0; text-align: center; }
   .section .kicker { margin-bottom: 12px; }
-  .section h2 { font-weight: 400; font-style: italic; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin: 0; }
-  .section .body { font-size: clamp(17px, 2vw, 20px); line-height: 1.55; color: var(--muted); max-width: 36em; margin: 16px auto 0; }
+  .section h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.1; margin: 0; }
+  .section .body { font-size: clamp(16px, 1.8vw, 18px); line-height: 1.65; color: var(--muted); max-width: 36em; margin: 16px auto 0; }
   .section .body p, .lede p { margin: 0 0 0.8em; }
   .section .body p:last-child, .lede p:last-child { margin-bottom: 0; }
-  .prose .body { text-align: left; font-size: clamp(18px, 2.2vw, 22px); color: rgba(226, 232, 248, 0.78); }
+  .prose .body { text-align: left; font-size: clamp(16px, 1.9vw, 19px); color: #c9d0e2; }
   .section .body a, .lede a, footer a { color: inherit; text-decoration-color: rgba(214, 222, 245, 0.35); text-underline-offset: 3px; }
   .section .body b { color: var(--ink); font-weight: 500; }
   .section .body em { color: var(--gold); }
   .ornament { display: block; margin: 0 auto 20px; width: 1px; height: 56px;
               background: linear-gradient(transparent, rgba(214, 222, 245, 0.35)); }
   .numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
-  .numbers .n { font-size: clamp(44px, 7.5vw, 84px); line-height: 1; font-variant-numeric: lining-nums; }
+  .numbers .n { font-family: var(--display); font-weight: 500; font-size: clamp(42px, 7vw, 78px); line-height: 1; letter-spacing: -0.02em; }
   .numbers .n.gold { color: var(--gold); }
   .numbers .l { font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
-  @media (max-width: 640px) { .numbers { grid-template-columns: repeat(2, 1fr); row-gap: 32px; } }
   .chart { margin: 36px auto 0; width: 100%; }
   .chart svg { overflow: visible; }
   .chart .axis { stroke: rgba(214, 222, 245, 0.3); stroke-width: 1; }
   .chart .tick { font-family: var(--sans); font-size: 11px; letter-spacing: 0.18em; fill: var(--faint); text-anchor: middle; }
-  .chart .note { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--muted); }
+  .chart .note { font-family: var(--sans); font-size: 15px; fill: var(--muted); }
   .chart .search { fill: var(--thread); opacity: 0.75; }
   .chart .bar { stroke: var(--thread); stroke-width: 1.4; stroke-linecap: round; opacity: 0.6; }
   .chart .trip { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; }
@@ -139,7 +150,12 @@
   .legend-line i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--thread); margin-right: 8px; vertical-align: 1px; }
   .legend-line i.g { background: var(--gold); }
   footer { padding-top: clamp(64px, 12vh, 120px); }
-  footer .sig { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); letter-spacing: 0; margin-bottom: 10px; }
+  footer .sig { font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--muted); letter-spacing: 0; margin-bottom: 10px; }
+  @media (max-width: 640px) {
+    .numbers { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+    .chart .tick { font-size: 15px; letter-spacing: 0.1em; }
+    .clock .tick { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -162,14 +178,20 @@
       </filter>
     </defs>
     <path class="land" id="land"/>
-    <g class="threads" id="blue"></g>
-    <g id="goldG" filter="url(#glow)"></g>
+    <g id="blue"></g>
+    <g id="glowG"></g>
+    <g id="goldG"></g>
     <g id="sparks"></g>
     <g id="hits"></g>
     <g id="aps"></g>
   </svg>
+  <div class="zoom">
+    <button type="button" id="zIn" aria-label="Zoom in">+</button>
+    <button type="button" id="zOut" aria-label="Zoom out">−</button>
+    <button type="button" id="zReset" aria-label="Reset zoom">⤢</button>
+  </div>
 </figure>
-<p class="scroll-hint">← swipe to explore →</p>
+<p class="scroll-hint" id="zoomHint">drag to explore · pinch or use + to zoom</p>
 <div class="readout" id="readout"><div class="t">&nbsp;</div><div class="s">&nbsp;</div></div>
 <div class="replay"><button id="replay" type="button">Replay</button></div>
 
@@ -224,6 +246,7 @@ const ART = {"story":{"title":{"inline":"Flights Not Taken","html":"<p>Flights N
 const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("art");
 svg.setAttribute("viewBox", `0 0 ${ART.W} ${ART.H}`);
+svg.style.setProperty("--map-ar", `${ART.W} / ${ART.H}`);  // the frame's shape comes from CSS, never from the zoomed view
 document.getElementById("land").setAttribute("d", ART.dots);
 
 const el = (tag, attrs, parent) => {
@@ -258,10 +281,11 @@ const KICKER = `${y0} — ${y1}`;
 document.getElementById("kicker").textContent = KICKER;
 
 // ---- threads
-const blueG = document.getElementById("blue"), goldG = document.getElementById("goldG");
+const blueG = document.getElementById("blue"), goldG = document.getElementById("goldG"), glowG = document.getElementById("glowG");
 const threadEls = ART.threads.map(t => {
   const p = el("path", {d: t.d, class: "th" + (t.t ? " gold" : "")}, t.t ? goldG : blueG);
-  if (t.t && t.o < 1) p.setAttribute("opacity", t.o); // "possible" trips are fainter
+  if (t.t) p._glow = el("path", {d: t.d, class: "glowline"}, glowG);
+  if (t.t && t.o < 1) { p.setAttribute("opacity", t.o); p._glow.setAttribute("opacity", t.o); } // "possible" trips are fainter
   p._t = t; p._len = p.getTotalLength();
   return p;
 });
@@ -273,12 +297,13 @@ const goldAps = new Set();
 ART.pairs.forEach(p => { if (p.taken) { goldAps.add(p.a); goldAps.add(p.b); } });
 ART.airports.slice().sort((a, b) => a.days - b.days).forEach(a => {
   const g = el("g", {class: "ap" + (a.days >= 20 ? " big" : ""), transform: `translate(${a.x},${a.y})`}, apG);
+  const inner = el("g", {class: "apin"}, g);  // scaled so markers keep their on-screen size while zooming
   const r = 1.1 + Math.sqrt(a.days) * 0.5;
-  el("circle", {class: "halo", r: r * 3.2}, g);
-  el("circle", {class: "core" + (goldAps.has(a.code) ? " gold" : ""), r, filter: "url(#soft)"}, g);
-  el("circle", {class: "tap", r: Math.max(9, r * 2)}, g);
+  el("circle", {class: "halo", r: r * 3.2}, inner);
+  el("circle", {class: "core" + (goldAps.has(a.code) ? " gold" : ""), r}, inner);
+  el("circle", {class: "tap", r: Math.max(9, r * 2)}, inner);
   if (a.label) {
-    const t = el("text", {x: a.anchor === "end" ? -7 : 7, y: -7, "text-anchor": a.anchor || "start"}, g);
+    const t = el("text", {x: a.anchor === "end" ? -7 : 7, y: -7, "text-anchor": a.anchor || "start"}, inner);
     t.textContent = a.city;
   }
   g._a = a; byCode[a.code] = g;
@@ -338,23 +363,34 @@ function sparks() {
   sparkAnims = [];
   if (reduce) return;
   threadEls.filter(p => p._t.t).forEach((p, i) => {
-    const s = el("path", {d: p._t.d, class: "spark", filter: "url(#soft)"}, sg);
+    const s = el("path", {d: p._t.d, class: "spark"}, sg);
     const L = p._len, dash = Math.min(26, L * 0.15);
     s.style.strokeDasharray = `${dash} ${L + dash}`;
     sparkAnims.push(s.animate([{strokeDashoffset: dash}, {strokeDashoffset: -L}],
       {duration: 2600 + L * 4, delay: 600 + i * 900, iterations: Infinity, easing: "ease-in-out"}));
   });
+  sparkState();
 }
+// the looping sparks repaint the map every frame: pause them while it is off screen or being dragged
+let mapVisible = true, dragging = false;
+function sparkState() {
+  const run = mapVisible && !dragging;
+  sparkAnims.forEach(a => run ? a.play() : a.pause());
+}
+new IntersectionObserver(es => { mapVisible = es[0].isIntersecting; sparkState(); }).observe(svg);
 function play() {
   anims.forEach(a => a.cancel()); sparkAnims.forEach(a => a.cancel());
   document.getElementById("sparks").innerHTML = "";
   cancelAnimationFrame(raf);
   if (reduce) { sparks(); return; }
   threadEls.forEach(p => { p.style.strokeDasharray = p._len; });
-  anims = threadEls.map(p => {
+  anims = threadEls.flatMap(p => {
     const f = (Date.parse(p._t.date) - t0) / (t1 - t0);
-    return p.animate([{strokeDashoffset: p._len}, {strokeDashoffset: 0}],
-      {duration: EACH, delay: LEAD + f * DRAW, easing: "cubic-bezier(.25,.6,.25,1)", fill: "backwards"});
+    const opts = {duration: EACH, delay: LEAD + f * DRAW, easing: "cubic-bezier(.25,.6,.25,1)", fill: "backwards"};
+    const kf = [{strokeDashoffset: p._len}, {strokeDashoffset: 0}];
+    if (!p._glow) return [p.animate(kf, opts)];
+    p._glow.style.strokeDasharray = p._len;
+    return [p.animate(kf, opts), p._glow.animate(kf, opts)];
   });
   const start = performance.now(), kicker = document.getElementById("kicker");
   const tick = now => {
@@ -367,28 +403,110 @@ function play() {
 }
 document.getElementById("replay").addEventListener("click", e => { e.stopPropagation(); play(); });
 document.getElementById("replay").hidden = reduce;
-// on narrow screens the map is wider than the viewport: start centred on North America
-const fig = document.querySelector("figure");
-function centreMap() {
-  const us = ["SFO", "IAD"].filter(c => byCode[c]).map(c => byCode[c]._a.x);
-  const x = us.length ? us.reduce((a, b) => a + b) / us.length : ART.W / 2;
-  fig.scrollLeft = x / ART.W * fig.scrollWidth - fig.clientWidth / 2;
+// ---- pan & zoom: drag to pan, pinch / ctrl-scroll / buttons to zoom
+const W = ART.W, H = ART.H, KMAX = 10;
+let k0 = 1, k = 1, cx = W / 2, cy = H / 2, atHome = true;           // zoom level and centre of view, in map units
+const box = () => svg.getBoundingClientRect();
+function aspect() { const b = box(); return b.width / Math.max(1, b.height) || W / H; }
+function clampView() {
+  k = Math.max(k0, Math.min(KMAX, k));
+  const vw = W / k, vh = vw / aspect();
+  cx = Math.max(vw / 2, Math.min(W - vw / 2, cx));
+  cy = vh >= H ? H / 2 : Math.max(vh / 2, Math.min(H - vh / 2, cy));
 }
-let userScrolled = false;
-fig.addEventListener("pointerdown", () => { userScrolled = true; });
-fig.addEventListener("wheel", () => { userScrolled = true; }, {passive: true});
-centreMap();
-addEventListener("load", () => { centreMap(); setTimeout(centreMap, 150); });
-addEventListener("resize", () => { if (!userScrolled) centreMap(); });
+function render() {
+  clampView();
+  const vw = W / k, vh = vw / aspect();
+  svg.setAttribute("viewBox", `${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`);
+  const s = k0 / k;                                     // keep lines, dots and labels the same size on screen
+  svg.style.setProperty("--s", s);
+  svg.style.setProperty("--ls", Math.sqrt(s));
+  svg.style.touchAction = k > k0 * 1.01 ? "none" : "pan-y"; // zoomed in: the map keeps every gesture
+  document.getElementById("zIn").disabled = k >= KMAX - 0.01;
+  document.getElementById("zOut").disabled = document.getElementById("zReset").disabled = k <= k0 * 1.01;
+}
+function home() {
+  k0 = W / (H * aspect());                              // the whole height of the map fills the frame
+  k = Math.max(1, k0); cy = H / 2;
+  const us = ["SFO", "IAD"].filter(c => byCode[c]).map(c => byCode[c]._a.x);
+  cx = k > 1.01 && us.length ? us.reduce((a, b) => a + b) / us.length : W / 2; // narrow screens open on North America
+  k0 = Math.max(1, k0);
+  atHome = true;
+  render();
+}
+function zoomAt(f, px, py) {                            // zoom by f, keeping screen point (px, py) still
+  const b = box(), vw = W / k, vh = vw / aspect();
+  const mx = cx - vw / 2 + (px - b.left) / b.width * vw, my = cy - vh / 2 + (py - b.top) / b.height * vh;
+  const k1 = Math.max(k0, Math.min(KMAX, k * f)), r = k / k1;
+  cx = mx + (cx - mx) * r; cy = my + (cy - my) * r; k = k1;
+  atHome = false;
+  render();
+}
+const mid = () => { const b = box(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+document.getElementById("zIn").addEventListener("click", e => { e.stopPropagation(); zoomAt(1.6, ...mid()); });
+document.getElementById("zOut").addEventListener("click", e => { e.stopPropagation(); zoomAt(1 / 1.6, ...mid()); });
+document.getElementById("zReset").addEventListener("click", e => { e.stopPropagation(); home(); });
+svg.addEventListener("wheel", e => {                    // trackpad pinch arrives as ctrl+wheel; plain scrolling still scrolls the page
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+}, {passive: false});
+const pts = new Map();
+let last = null, moved = 0;
+svg.addEventListener("pointerdown", e => {
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) moved = 0;
+  last = null;
+});
+svg.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId);
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  const P = [...pts.values()];
+  if (P.length >= 2) {                                  // pinch
+    const d = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]);
+    const c = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2];
+    if (last) { zoomAt(d / last.d, ...c); pan(c[0] - last.c[0], c[1] - last.c[1]); }
+    last = {d, c}; moved += 10;
+  } else {                                              // drag
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 4) {
+      if (!dragging) { dragging = true; svg.classList.add("dragging"); sparkState(); }
+      pan(dx, dy);
+    }
+  }
+});
+function pan(dx, dy) {
+  const b = box(), u = (W / k) / b.width;
+  cx -= dx * u; cy -= dy * u;
+  atHome = false;
+  render();
+}
+const up = e => {
+  pts.delete(e.pointerId); last = null;
+  if (!pts.size && dragging) { dragging = false; svg.classList.remove("dragging"); sparkState(); }
+};
+["pointerup", "pointercancel", "pointerleave"].forEach(t => svg.addEventListener(t, up));
+svg.addEventListener("click", e => { if (moved > 6) e.stopPropagation(); }, true); // a drag is not a tap
+addEventListener("resize", () => {             // untouched: re-fit; explored: keep the view, re-clamped
+  if (atHome) return home();
+  const kk = k / k0, x = cx, y = cy; home(); k = k0 * kk; cx = x; cy = y; atHome = false; render();
+});
+home();
+addEventListener("load", () => { if (atHome) home(); });  // fonts and layout can settle after first paint
 
 // ================= sections below the map =================
 const DAY = 864e5, T = d => Date.parse(d + "T00:00:00");
 const fmtDay = d => new Date(T(d)).toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"});
 const esc = x => String(x).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const CONFOP = {confirmed: 1, likely: 0.85, possible: 0.45};
+// phones get a narrower drawing so the labels stay readable instead of shrinking to fit
+let NARROW = false, CW = 960;  // set by drawTimelines()
 const yearTicks = (x, a, b, y) => {
   let out = "";
-  for (let yr = new Date(a).getFullYear() + 1; yr <= new Date(b).getFullYear(); yr++) {
+  const ya = new Date(a).getFullYear() + 1, yb = new Date(b).getFullYear(), step = NARROW && yb - ya > 6 ? 2 : 1;
+  for (let yr = ya; yr <= yb; yr += step) {
     const xx = x(Date.UTC(yr, 0, 1));
     out += `<line class="axis" x1="${xx}" x2="${xx}" y1="${y - 4}" y2="${y + 4}"/>` +
            `<text class="tick" x="${xx}" y="${y + 24}">${yr}</text>`;
@@ -402,13 +520,13 @@ document.getElementById("numbersGrid").innerHTML = [
 ].map(([n, g], i) => [n, (STORY.numbers ? STORY.numbers.lines : [])[i] || "", g]).map(([n, l, g]) => `<div><div class="n${g ? " gold" : ""}">${n}</div><div class="l">${l}</div></div>`).join("");
 
 // ---- the way home
-(() => {
+function drawHome() {
   const H = S.home, runs = H.runs.map(t => t.slice(0, 10)), trips = H.trips;
   const ys = runs.map(d => d.slice(0, 4));
   const per = Math.round(H.runs.length / Math.max(1, trips.length));
   put("homeText", "home", {searches: H.runs.length, days: H.days, trips: trips.length, trips_word: word(trips.length),
                            first_year: ys[0], last_year: ys[ys.length - 1], per_trip: per});
-  const W = 960, Hh = 290, AX = 170, PAD = 30;
+  const W = CW, Hh = 290, AX = 170, PAD = NARROW ? 18 : 30;
   const all = runs.map(T).concat(trips.flatMap(t => [T(t.dep), T(t.ret || t.dep)]));
   const a = Math.min(...all) - 60 * DAY, b = Math.max(...all) + 60 * DAY;
   const x = v => PAD + (v - a) / (b - a) * (W - 2 * PAD);
@@ -428,10 +546,10 @@ document.getElementById("numbersGrid").innerHTML = [
   });
   document.getElementById("homeChart").innerHTML =
     `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Timeline of searches from the Bay Area to North Carolina and trips home">${g}</svg>`;
-})();
+}
 
 // ---- every day I went looking
-(() => {
+function drawYears() {
   const days = S.perDay, trips = S.trips.filter(t => t.dep); // undated trips can't go on a timeline
   const max = days.reduce((m, d) => d[1] > m[1] ? d : m);
   let gap = [0, null, null];
@@ -444,7 +562,7 @@ document.getElementById("numbersGrid").innerHTML = [
   put("yearsText", "years", {busiest_day: fmtDay(max[0]), busiest_count: max[1], gap_months: months,
                              gap_from: fmtDay(gap[1]), gap_to: fmtDay(gap[2]),
                              first_year: days[0][0].slice(0, 4), last_year: days[days.length - 1][0].slice(0, 4)});
-  const W = 960, Hh = 230, AX = 150, PAD = 20;
+  const W = CW, Hh = 230, AX = 150, PAD = NARROW ? 14 : 20;
   const all = days.map(d => T(d[0])).concat(trips.map(t => T(t.dep)));
   const a = Math.min(...all) - 45 * DAY, b = Math.max(...all) + 45 * DAY;
   const x = v => PAD + (v - a) / (b - a) * (W - 2 * PAD);
@@ -459,7 +577,17 @@ document.getElementById("numbersGrid").innerHTML = [
   });
   document.getElementById("yearsChart").innerHTML =
     `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Every day with flight searches, and trips taken, over time">${g}</svg>`;
-})();
+}
+// phones get narrower timelines so their labels stay readable; redraw when the width crosses over
+let narrowNow = null;
+function drawTimelines() {
+  const n = document.getElementById("homeChart").clientWidth < 560;
+  if (n === narrowNow) return;
+  narrowNow = NARROW = n; CW = n ? 480 : 960;
+  drawHome(); drawYears();
+}
+drawTimelines();
+addEventListener("resize", drawTimelines);
 
 // ---- when I dream of leaving
 (() => {
