@@ -175,6 +175,18 @@
   .dayread .s { font-family: var(--sans); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
                 margin-top: 6px; line-height: 1.7; }
   .dayread .s b { color: var(--gold); font-weight: 500; }
+  .daynav { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .daynav .t { min-width: 11em; }
+  .daynav button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(214, 222, 245, 0.28); background: none;
+    color: var(--ink); font: 400 22px/1 var(--sans); cursor: pointer; display: grid; place-items: center; padding: 0 0 3px;
+    transition: border-color .2s;
+  }
+  .daynav button:hover { border-color: rgba(214, 222, 245, 0.6); }
+  .daynav button:disabled { opacity: 0.3; cursor: default; }
+  .dayread .hint { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; color: var(--faint); margin-top: 14px; }
+  #yearsChart svg:focus-visible { outline: 1px dashed rgba(255, 207, 122, 0.6); outline-offset: 6px; }
+  #yearsChart .catch { fill: transparent; }
 </style>
 </head>
 <body>
@@ -246,7 +258,15 @@
       <g id="dayThreads"></g>
       <g id="dayAps"></g>
     </svg>
-    <div class="dayread" id="dayRead"><div class="t">Hover over the timeline</div><div class="s">to see the routes I searched that day</div></div>
+    <div class="dayread" id="dayRead">
+      <div class="daynav">
+        <button type="button" id="dayPrev" aria-label="Previous day of searching">‹</button>
+        <div class="t" aria-live="polite">&nbsp;</div>
+        <button type="button" id="dayNext" aria-label="Next day of searching">›</button>
+      </div>
+      <div class="s">&nbsp;</div>
+      <div class="hint">Move along the timeline, or step through the days with ‹ › or the arrow keys</div>
+    </div>
   </div>
 </section>
 
@@ -593,10 +613,11 @@ function drawYears() {
   const all = days.map(d => T(d[0])).concat(trips.map(t => T(t.dep)));
   const a = Math.min(...all) - 45 * DAY, b = Math.max(...all) + 45 * DAY;
   const x = v => PAD + (v - a) / (b - a) * (W - 2 * PAD);
-  let g = `<line class="axis" x1="${PAD}" x2="${W - PAD}" y1="${AX}" y2="${AX}"/>` + yearTicks(x, a, b, AX + 36);
+  let g = `<rect class="catch" x="0" y="0" width="${W}" height="${Hh}"/>` +
+          `<line class="axis" x1="${PAD}" x2="${W - PAD}" y1="${AX}" y2="${AX}"/>` + yearTicks(x, a, b, AX + 36);
   days.forEach(([d, n]) => {
     const xx = x(T(d)).toFixed(1);
-    g += `<line class="bar" x1="${xx}" x2="${xx}" y1="${AX - 4}" y2="${(AX - 8 - Math.sqrt(n) * 18).toFixed(1)}"><title>${fmtDay(d)}: ${n} search${n > 1 ? "es" : ""}</title></line>`;
+    g += `<line class="bar" x1="${xx}" x2="${xx}" y1="${AX - 4}" y2="${(AX - 8 - Math.sqrt(n) * 18).toFixed(1)}"/>`;
   });
   trips.forEach(t => {
     g += `<circle class="tripdot" cx="${x(T(t.dep)).toFixed(1)}" cy="${AX + 12}" r="3.2" opacity="${CONFOP[t.conf]}">` +
@@ -604,23 +625,43 @@ function drawYears() {
   });
   g += `<line class="cursor" id="dayCursor" y1="${AX - 112}" y2="${AX + 18}" visibility="hidden"/>`;
   document.getElementById("yearsChart").innerHTML =
-    `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Every day with flight searches, and trips taken, over time">${g}</svg>`;
-  // hover or drag along the timeline: the nearest day's routes appear on the small map below
+    `<svg viewBox="0 0 ${W} ${Hh}" tabindex="0" role="slider" aria-label="Day of searching" ` +
+    `aria-valuemin="1" aria-valuemax="${days.length}">${g}</svg>`;
+  // anywhere over the chart picks the nearest day; the routes appear on the small map below
   const csvg = document.querySelector("#yearsChart svg"), bars = csvg.querySelectorAll(".bar");
   const xs = days.map(([d]) => x(T(d)));
+  selectDay = i => {
+    dayIdx = Math.max(0, Math.min(days.length - 1, i));
+    bars.forEach((b, j) => b.classList.toggle("on", j === dayIdx));
+    const cur = csvg.querySelector("#dayCursor");
+    cur.setAttribute("x1", xs[dayIdx]); cur.setAttribute("x2", xs[dayIdx]); cur.setAttribute("visibility", "visible");
+    csvg.setAttribute("aria-valuenow", dayIdx + 1);
+    csvg.setAttribute("aria-valuetext", `${fmtDay(days[dayIdx][0])}, ${days[dayIdx][1]} searches`);
+    document.getElementById("dayPrev").disabled = dayIdx === 0;
+    document.getElementById("dayNext").disabled = dayIdx === days.length - 1;
+    showDay(days[dayIdx][0], days[dayIdx][1]);
+  };
   const pick = e => {
     const r = csvg.getBoundingClientRect(), ux = (e.clientX - r.left) / r.width * W;
     let best = 0;
     xs.forEach((v, i) => { if (Math.abs(v - ux) < Math.abs(xs[best] - ux)) best = i; });
-    bars.forEach((b, i) => b.classList.toggle("on", i === best));
-    const cur = csvg.querySelector("#dayCursor");
-    cur.setAttribute("x1", xs[best]); cur.setAttribute("x2", xs[best]); cur.setAttribute("visibility", "visible");
-    showDay(days[best][0], days[best][1]);
+    if (best !== dayIdx) selectDay(best);
   };
   csvg.addEventListener("pointermove", pick);
   csvg.addEventListener("pointerdown", pick);
   csvg.addEventListener("click", e => e.stopPropagation());
+  csvg.addEventListener("keydown", e => {
+    const step = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[e.key];
+    if (step) { e.preventDefault(); selectDay(dayIdx + step); }
+    if (e.key === "Home") { e.preventDefault(); selectDay(0); }
+    if (e.key === "End") { e.preventDefault(); selectDay(days.length - 1); }
+  });
+  // opens on the busiest day, or wherever you were before a redraw
+  selectDay(dayIdx < 0 ? days.indexOf(max) : dayIdx);
 }
+let dayIdx = -1, selectDay = () => {};
+document.getElementById("dayPrev").addEventListener("click", e => { e.stopPropagation(); selectDay(dayIdx - 1); });
+document.getElementById("dayNext").addEventListener("click", e => { e.stopPropagation(); selectDay(dayIdx + 1); });
 
 // ---- the small map of one day's searches
 const dayMap = document.getElementById("dayMap");
